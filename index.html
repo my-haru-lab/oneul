@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>오늘압화</title>
+<meta name="apple-mobile-web-app-title" content="오늘압화">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap">
+<style>
+/* 한 단 구성: 쓰기 / 모아보기 / 책 만들기 */
+body{margin:0}[hidden]{display:none!important}img{max-width:100%}
+:root{--bg:#eef1ee;--card:#fbfcfb;--fg:#22302b;--mute:#64736d;--line:#d3dcd7;--accent:#2f6b57;--on:#fff;--warn:#a8402f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a18;--card:#1c2421;--fg:#e4ece8;--mute:#98a8a1;--line:#33403b;--accent:#83c5ad;--on:#10201a;--warn:#e58c7b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a18;--card:#1c2421;--fg:#e4ece8;--mute:#98a8a1;--line:#33403b;--accent:#83c5ad;--on:#10201a;--warn:#e58c7b;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 'Gowun Dodum',system-ui,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:700 1.7rem 'Gowun Batang',serif;margin:0 0 12px}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--mute);padding:8px 14px}
+nav button[aria-selected="true"]{color:var(--fg);border-color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 14px}
+button.main{background:var(--accent);color:var(--on);border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+button.danger{color:var(--warn)}
+input,select,textarea{box-sizing:border-box;width:100%;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:9px 11px;min-width:0}
+textarea{min-height:220px;resize:vertical;font-family:'Gowun Batang',serif;line-height:1.9}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:block;font-size:.85rem;color:var(--mute);margin:12px 0 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumb{position:relative}
+.thumb img{width:88px;height:88px;object-fit:cover;border-radius:4px;display:block}
+.thumb button{position:absolute;top:2px;right:2px;padding:0 7px;line-height:1.5}
+.entry{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:10px}
+.entry h3{margin:0;font:700 1.05rem 'Gowun Batang',serif}
+.entry p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.entry{text-align:center;cursor:pointer}
+.entry .thumbs,.entry .row{justify-content:center}
+#viewer{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#track{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slide{flex:0 0 100%;min-width:0;box-sizing:border-box;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:24px 16px;text-align:center}
+.slide>*{max-width:560px;margin-inline:auto}
+.slide h2{font:700 1.4rem 'Gowun Batang',serif;margin-block:4px 16px}
+.slide img{display:block;max-width:100%;max-height:60vh;margin:0 auto 12px;border-radius:4px}
+.slide p{font-family:'Gowun Batang',serif;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere;margin-block:16px 0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--line)}
+.mute{color:var(--mute);font-size:.85rem}
+#msg{min-height:1.6em;margin:10px 0;color:var(--accent)}
+#pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:16px}
+#pages figure{margin:0}
+#pages img{width:100%;display:block;border:1px solid var(--line);background:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>오늘압화</h1>
+<p class="mute" style="margin:-10px 0 12px">오늘을 눌러, 책에 담다</p>
+<nav role="tablist">
+<button role="tab" data-t="write" aria-selected="true">쓰기</button>
+<button role="tab" data-t="list" aria-selected="false">모아보기</button>
+<button role="tab" data-t="book" aria-selected="false">책 만들기</button>
+</nav>
+<div id="notice" class="mute">저장소를 연결하는 중…</div>
+
+<section id="write">
+<label for="date">날짜</label><input type="date" id="date">
+<label for="weather">날씨</label><select id="weather"><option value="">선택 안 함</option><option>☀️ 맑음</option><option>⛅ 구름 조금</option><option>☁️ 흐림</option><option>🌧️ 비</option><option>❄️ 눈</option><option>🌬️ 바람</option><option>🌫️ 안개</option></select>
+<label for="title">제목</label><input id="title" maxlength="60" placeholder="오늘의 제목">
+<label for="body">일기</label><textarea id="body" maxlength="12000" placeholder="오늘 있었던 일을 적어 보세요"></textarea>
+<label for="file">사진 (최대 4장)</label><input type="file" id="file" accept="image/*" multiple>
+<div class="thumbs" id="thumbs"></div>
+<div class="row" style="margin-top:16px"><button class="main" id="save" disabled>일기 저장</button><button id="reset">새로 쓰기</button></div>
+</section>
+
+<section id="list" hidden><div id="entries"></div><div style="text-align:center;margin-top:18px"><button id="backup">백업 파일 저장</button><p class="mute">일기는 이 기기에만 저장돼요. 지워질 수 있으니 자주 백업해 주세요.</p><label for="restore">백업 파일 불러오기</label><input type="file" id="restore" accept=".json,application/json"></div></section>
+
+<section id="book" hidden>
+<label for="bname">책 제목 (표지)</label><input id="bname" maxlength="30" value="오늘압화">
+<div class="row">
+<div style="flex:1;min-width:140px"><label for="from">시작일</label><input type="date" id="from"></div>
+<div style="flex:1;min-width:140px"><label for="to">끝일</label><input type="date" id="to"></div>
+</div>
+<label for="size">책 크기</label>
+<select id="size"><option value="148,210">A5 (148×210mm)</option><option value="182,257">B5 (182×257mm)</option><option value="200,200">정사각 (200×200mm)</option></select>
+<div class="row" style="margin-top:14px"><button id="preview">미리보기</button><button class="main" id="export">이미지 파일로 저장</button></div>
+<p class="mute">300dpi JPG로 만들어요. 여러 장이면 ZIP 하나로 묶여요. 인쇄소마다 여백(재단선)과 최소 쪽수가 다르니 주문 전에 확인하세요.</p>
+<div id="pages"></div>
+</section>
+<div id="msg" role="status" aria-live="polite"></div>
+<div id="dl" style="text-align:center"></div>
+</div>
+<div id="viewer" role="dialog" aria-modal="true" aria-label="일기 보기" tabindex="-1" hidden>
+<div id="track"></div>
+<div class="bar"><button id="prev">‹ 이전 날</button><button id="close">닫기</button><button id="next">다음 날 ›</button></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const say=t=>$('msg').textContent=t;
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+let col=null,assets=null,downloads=null,entries=[],photos=[],editing=null,busy=false;
+const src=p=>p.url||('/_blob/'+p.id);
+
+function tab(t){for(const b of document.querySelectorAll('nav button')){const on=b.dataset.t===t;b.setAttribute('aria-selected',on);$(b.dataset.t).hidden=!on}say('')}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+
+function saveDraft(){if(editing)return;try{localStorage.setItem('draft',JSON.stringify({date:$('date').value,weather:$('weather').value,title:$('title').value,body:$('body').value}))}catch(e){}}
+['date','weather','title','body'].forEach(i=>$(i).addEventListener('input',saveDraft));
+function fill(e){editing=e?e.key:null;$('date').value=e?e.date:today();$('weather').value=e&&e.weather||'';$('title').value=e?e.title:'';$('body').value=e?e.body:'';photos=e?e.photos.slice():[];$('save').textContent=e?'수정 저장':'일기 저장';thumbs()}
+$('reset').onclick=()=>{fill(null);saveDraft();say('')};
+
+function thumbs(){$('thumbs').textContent='';photos.forEach((p,i)=>{const d=document.createElement('div');d.className='thumb';const im=new Image();im.src=src(p);im.alt='첨부 사진 '+(i+1);const x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label','사진 빼기');x.onclick=()=>{photos.splice(i,1);thumbs()};d.append(im,x);$('thumbs').append(d)})}
+
+async function shrink(f){
+ const bmp=await createImageBitmap(f,{imageOrientation:'from-image'});
+ const k=Math.min(1,2400/Math.max(bmp.width,bmp.height));
+ const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+ c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+ return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('blob')),'image/jpeg',.9));
+}
+$('file').onchange=async ev=>{
+ const fs=[...ev.target.files].slice(0,4-photos.length);const skipped=ev.target.files.length-fs.length;ev.target.value='';
+ busy=true;$('save').disabled=true;let failed=0;
+ for(const f of fs){say('사진 올리는 중…');try{const b=await shrink(f);
+   if(assets){const r=await assets.upload(b);photos.push({id:r.id,url:r.url})}else photos.push({url:await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)})});
+   thumbs()}catch(e){failed++}}
+ busy=false;$('save').disabled=false;
+ say(failed?failed+'장을 올리지 못했어요. JPG나 PNG로 다시 시도해 주세요.':skipped>0?'사진은 일기 하나에 4장까지예요.':'');
+};
+
+$('save').onclick=async()=>{
+ if(busy)return;
+ const e={date:$('date').value||today(),weather:$('weather').value,title:$('title').value.trim(),body:$('body').value,photos:photos.map(p=>p.id?{id:p.id}:{url:p.url})};
+ if(!e.title&&!e.body.trim()&&!e.photos.length){say('내용이나 사진을 먼저 넣어 주세요.');return}
+ busy=true;$('save').disabled=true;
+ try{
+  const key=editing||('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  if(col)await col.doc(key).set(e);else{entries=entries.filter(x=>x.key!==key).concat({key,...e});renderList()}
+  fill(null);try{localStorage.removeItem('draft')}catch(_){}
+  say('저장했어요.');
+ }catch(err){say('저장하지 못했어요. 잠시 후 다시 눌러 주세요.')}
+ busy=false;$('save').disabled=false;
+};
+
+function renderList(){
+ const box=$('entries');box.textContent='';
+ entries.sort((a,b)=>b.date.localeCompare(a.date));
+ if(!entries.length){box.textContent='아직 일기가 없어요. ‘쓰기’에서 첫 일기를 남겨 보세요.';return}
+ for(const e of entries){
+  const d=document.createElement('div');d.className='entry';
+  const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;d.append(n);return n};
+  el('div','mute',e.date+(e.weather?' · '+e.weather:''));el('h3','',e.title||'제목 없음');el('p','',e.body);
+  const th=el('div','thumbs');e.photos.forEach(p=>{const w=document.createElement('div');w.className='thumb';const im=new Image();im.src=src(p);im.alt='';im.loading='lazy';w.append(im);th.append(w)});
+  const r=el('div','row');r.style.marginTop='10px';
+  const ed=document.createElement('button');ed.textContent='수정';ed.onclick=()=>{fill(e);tab('write')};
+  const rm=document.createElement('button');rm.textContent='삭제';rm.className='danger';
+  rm.onclick=async()=>{if(rm.dataset.sure!=='1'){rm.dataset.sure='1';rm.textContent='한 번 더 누르면 삭제';return}
+   try{if(col)await col.doc(e.key).delete();else{entries=entries.filter(x=>x!==e);renderList()}if(editing===e.key)fill(null)}catch(_){say('삭제하지 못했어요.')}};
+  r.append(ed,rm);r.onclick=ev=>ev.stopPropagation();box.append(d);
+  d.tabIndex=0;d.setAttribute('aria-label',e.date+' 일기 보기');d.onclick=()=>openView(e.key);
+  d.onkeydown=ev=>{if(ev.target===d&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();openView(e.key)}};
+ }
+}
+
+/* 하루씩 넘겨 보기 */
+let days=[],at=0;
+function mark(){$('prev').disabled=at<=0;$('next').disabled=at>=days.length-1}
+function go(i,smooth){at=Math.max(0,Math.min(days.length-1,i));$('track').scrollTo({left:at*$('track').clientWidth,behavior:smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'auto'});mark()}
+function openView(key){
+ days=entries.slice().reverse();const t=$('track');t.textContent='';
+ for(const e of days){const s=document.createElement('article');s.className='slide';
+  const el=(n,c,x)=>{const m=document.createElement(n);if(c)m.className=c;if(x!=null)m.textContent=x;s.append(m);return m};
+  el('div','mute',e.date+' ('+'일월화수목금토'[new Date(e.date+'T00:00').getDay()]+')'+(e.weather?' · '+e.weather:''));el('h2','',e.title||'제목 없음');
+  e.photos.forEach((p,i)=>{const im=el('img');im.src=src(p);im.alt='일기 사진 '+(i+1)});
+  el('p','',e.body);t.append(s)}
+ $('viewer').hidden=false;document.documentElement.style.overflow='hidden';go(days.findIndex(e=>e.key===key));$('viewer').focus();
+}
+function closeView(){$('viewer').hidden=true;document.documentElement.style.overflow=''}
+$('close').onclick=closeView;$('prev').onclick=()=>go(at-1,true);$('next').onclick=()=>go(at+1,true);
+$('track').addEventListener('scroll',()=>{const w=$('track').clientWidth;if(w){at=Math.round($('track').scrollLeft/w);mark()}},{passive:true});
+addEventListener('keydown',ev=>{if($('viewer').hidden)return;if(ev.key==='Escape')closeView();if(ev.key==='ArrowLeft'){ev.preventDefault();go(at-1,true)}if(ev.key==='ArrowRight'){ev.preventDefault();go(at+1,true)}});
+addEventListener('resize',()=>{if(!$('viewer').hidden)go(at)});
+
+/* 책 페이지 그리기 (300dpi) */
+const BATANG="'Gowun Batang',serif";
+const mm=v=>Math.round(v*300/25.4);
+const loadImg=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=s});
+function wrap(g,text,w){const out=[];for(const para of text.split('\n')){let line='';for(const ch of para){if(g.measureText(line+ch).width>w&&line){const sp=line.lastIndexOf(' ');if(ch!==' '&&sp>line.length*.6){out.push(line.slice(0,sp));line=line.slice(sp+1)+ch}else{out.push(line);line=ch===' '?'':ch}}else line+=ch}out.push(line)}return out}
+function newPage(W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#222';g.textBaseline='top';return[c,g]}
+async function build(emit){
+ const [wm,hm]=$('size').value.split(',').map(Number),W=mm(wm),H=mm(hm),M=mm(16),CW=W-2*M,bottom=H-M-mm(8);
+ const list=entries.filter(e=>(!$('from').value||e.date>=$('from').value)&&(!$('to').value||e.date<=$('to').value)).sort((a,b)=>a.date.localeCompare(b.date));
+ if(!list.length){say('이 기간에 저장한 일기가 없어요.');return 0}
+ const name=$('bname').value.trim()||'오늘압화';
+ const all=name+list.map(e=>e.title+e.body).join('')+'0123456789.-제목 없음월화수목금토일요';
+ try{await Promise.all([document.fonts.load("400 40px 'Gowun Batang'",all),document.fonts.load("700 40px 'Gowun Batang'",all)])}catch(e){}
+ let n=0,missing=0;
+ {const[c,g]=newPage(W,H);g.textAlign='center';g.font='700 '+mm(10)+'px '+BATANG;wrap(g,name,CW).forEach((l,i)=>g.fillText(l,W/2,H*.36+i*mm(14)));
+  g.font=mm(4)+'px '+BATANG;g.fillText(list[0].date.replaceAll('-','.')+' – '+list.at(-1).date.replaceAll('-','.'),W/2,H*.62);await emit(c,++n)}
+ for(const e of list){
+  let[c,g]=newPage(W,H),y=M;
+  const finish=async()=>{g.textAlign='center';g.fillStyle='#777';g.font=mm(3)+'px '+BATANG;g.fillText(String(n+1),W/2,H-mm(11));await emit(c,++n)};
+  g.fillStyle='#666';g.font=mm(3.5)+'px '+BATANG;g.fillText(e.date.replaceAll('-','.')+' ('+'일월화수목금토'[new Date(e.date+'T00:00').getDay()]+')'+(e.weather?'  '+e.weather:''),M,y);y+=mm(7);
+  g.fillStyle='#222';g.font='700 '+mm(6)+'px '+BATANG;for(const l of wrap(g,e.title||'제목 없음',CW)){g.fillText(l,M,y);y+=mm(8.5)}y+=mm(3);
+  const imgs=[];for(const p of e.photos){try{imgs.push(await loadImg(src(p)))}catch(_){missing++}}
+  if(imgs.length){
+   const rows=[];for(let i=0;i<imgs.length;){const k=(imgs.length-i)===3||imgs.length-i===1?1:2;rows.push(imgs.slice(i,i+k));i+=k}
+   const gap=mm(2.5),hs=rows.map(r=>(CW-gap*(r.length-1))/r.reduce((s,i)=>s+i.width/i.height,0));
+   const maxH=(bottom-y)*(e.body.trim()?.6:1)-gap*(rows.length-1),k=Math.min(1,maxH/hs.reduce((a,b)=>a+b,0));
+   rows.forEach((r,j)=>{const h=hs[j]*k,tw=r.reduce((s,i)=>s+i.width/i.height*h,0)+gap*(r.length-1);let x=M+(CW-tw)/2;for(const i of r){const w=i.width/i.height*h;g.drawImage(i,x,y,w,h);x+=w+gap}y+=h+gap});
+   y+=mm(4);
+  }
+  g.font=mm(3.8)+'px '+BATANG;const lh=mm(7);
+  if(e.body.trim())for(const l of wrap(g,e.body,CW)){
+   if(y+lh>bottom){await finish();[c,g]=newPage(W,H);y=M;g.font=mm(3.8)+'px '+BATANG}
+   g.fillText(l,M,y);y+=lh}
+  await finish();
+ }
+ if(missing)say('사진 '+missing+'장을 불러오지 못해 빠졌어요.');
+ return n;
+}
+const jpg=c=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('blob')),'image/jpeg',.92));
+async function run(fn){$('preview').disabled=$('export').disabled=true;try{await fn()}catch(e){say(e&&e.code==='declined'?'저장을 취소했어요.':'만들지 못했어요. 기간을 줄여 다시 시도해 주세요.')}$('preview').disabled=$('export').disabled=false}
+$('preview').onclick=()=>run(async()=>{
+ $('pages').textContent='';say('페이지 만드는 중…');
+ const n=await build(async c=>{const s=document.createElement('canvas');s.width=420;s.height=Math.round(420*c.height/c.width);s.getContext('2d').drawImage(c,0,0,s.width,s.height);const f=document.createElement('figure'),im=new Image();im.src=s.toDataURL('image/jpeg',.85);im.alt='페이지 미리보기';f.append(im);$('pages').append(f)});
+ if(n&&$('msg').textContent==='페이지 만드는 중…')say('총 '+n+'쪽이에요.');
+});
+let ready=null;
+$('export').onclick=()=>run(async()=>{
+ if(!downloads){say('이 화면에서는 파일 저장을 할 수 없어요.');return}
+ say('페이지 만드는 중…');const zip=new JSZip();let first=null;
+ const n=await build(async(c,i)=>{const b=await jpg(c);if(i===1)first=b;zip.file('page-'+String(i).padStart(3,'0')+'.jpg',b);say(i+'쪽 만드는 중…')});
+ if(!n)return;
+ const data=await zip.generateAsync({type:'blob',compression:'STORE'});
+ await downloads.save({filename:'diary-book.zip',data});say(n+'쪽을 만들었어요. 아래 버튼을 눌러 받으세요.');
+});
+
+/* 백업: 일기+사진을 JSON 하나로 */
+$('backup').onclick=async()=>{
+ if(!downloads){say('이 화면에서는 파일 저장을 할 수 없어요.');return}
+ if(!entries.length){say('백업할 일기가 아직 없어요.');return}
+ $('backup').disabled=true;say('백업 파일 만드는 중…');
+ try{const out=[];
+  for(const e of entries){const pics=[];for(const p of e.photos){const r=await fetch(src(p));if(!r.ok)throw new Error('photo');const b=await r.blob();pics.push(await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)}))}
+   out.push({key:e.key,date:e.date,weather:e.weather||'',title:e.title,body:e.body,photos:pics})}
+  await downloads.save({filename:'oneul-backup-'+today()+'.json',data:new Blob([JSON.stringify({app:'oneul-apwha',version:1,entries:out})],{type:'application/json'})});
+  say('아래 버튼을 눌러 백업 파일을 받으세요.');
+ }catch(e){say(e&&e.code==='declined'?'저장을 취소했어요.':'백업하지 못했어요. 잠시 후 다시 눌러 주세요.')}
+ $('backup').disabled=false;
+};
+
+fill(null);renderList();
+try{const d=JSON.parse(localStorage.getItem('draft'));if(d){$('date').value=d.date||today();$('weather').value=d.weather||'';$('title').value=d.title||'';$('body').value=d.body||''}}catch(e){}
+/* 기기 저장소 (IndexedDB) */
+const openDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('oneul-apwha',1);r.onupgradeneeded=()=>r.result.createObjectStore('entries',{keyPath:'key'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+downloads={save:async({filename,data})=>{const box=$('dl');box.textContent='';const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.textContent='⬇ '+filename+' 받기';a.style.cssText='display:inline-block;padding:10px 16px;background:var(--accent);color:var(--on);border-radius:6px';box.append(a)}};
+(async()=>{
+ try{
+  const db=await openDB();
+  const tx=(mode,fn)=>new Promise((ok,no)=>{const t=db.transaction('entries',mode),r=fn(t.objectStore('entries'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)});
+  const load=async()=>{entries=await tx('readonly',o=>o.getAll());renderList()};
+  col={doc:key=>({set:async e=>{await tx('readwrite',o=>o.put({...e,key}));await load()},delete:async()=>{await tx('readwrite',o=>o.delete(key));await load()}})};
+  await load();$('notice').textContent='';$('save').disabled=false;
+  navigator.storage?.persist?.().catch(()=>{});
+ }catch(e){$('notice').textContent='이 브라우저에서는 저장할 수 없어요. 사파리나 크롬의 일반 창에서 열어 주세요.'}
+})();
+$('restore').onchange=async ev=>{
+ const f=ev.target.files[0];ev.target.value='';if(!f)return;
+ try{
+  const d=JSON.parse(await f.text());if(d.app!=='oneul-apwha'||!Array.isArray(d.entries)||!col)throw new Error('file');
+  let n=0,skip=0;
+  for(const e of d.entries){
+   if(typeof e.key!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(e.date))continue;
+   if(entries.some(x=>x.key===e.key)){skip++;continue}
+   await col.doc(e.key).set({date:e.date,weather:String(e.weather||''),title:String(e.title||''),body:String(e.body||''),photos:(e.photos||[]).filter(u=>typeof u==='string'&&u.startsWith('data:image/')).map(url=>({url}))});n++}
+  say(n+'개를 불러왔어요.'+(skip?' 이미 있는 '+skip+'개는 건너뛰었어요.':''));
+ }catch(e){say('불러오지 못했어요. 오늘압화 백업 파일인지 확인해 주세요.')}
+};
+</script>
+</body>
+</html>
